@@ -4,12 +4,12 @@ import { ZONES } from './plan.js';
 export const YEAR = 2026;
 // Quantities per zone: [west front, nave, crossing+tower+spire, transepts, choir]
 const q = {
-  masonry_m3:  [1060, 3000, 2200, 3120, 4240],   // walls, piers, buttresses, pinnacles (vaults excluded)
-  vault_m2:    [0, 937, 110, 466, 1054],         // on plan
+  masonry_m3:  [1060, 3130, 2200, 3060, 4430],   // walls, piers, buttresses, pinnacles (vaults excluded)
+  vault_m2:    [0, 978, 110, 457, 1100],         // on plan
   window_m2:   [77, 335, 112, 345, 468],
-  roof_m2:     [0, 1390, 650, 764, 1560],        // on slope; crossing = the spire
-  ground_m2:   [80, 1150, 110, 400, 1290],       // new footprint
-  floor_m2:    [20, 940, 110, 470, 1060],
+  roof_m2:     [0, 1450, 650, 750, 1630],        // on slope; crossing = the spire
+  ground_m2:   [80, 1200, 110, 392, 1350],       // new footprint
+  floor_m2:    [20, 981, 110, 461, 1106],
 };
 // Rates in £ at 2026 prices, [low, central, high]
 export const RATES = {
@@ -22,7 +22,7 @@ const CARVE = [7e6, 6e6, 4e6, 5e6, 9e6], FIT = [.1e6, 1.7e6, .3e6, .9e6, 8.4e6],
 export const TEMP = .18, PRELIM = .15, FEES = .12, CONT = .20;
 export const TYPES = [
   { id: 'ground', name: 'Archaeology and foundations', note: 'Excavating, recording and bridging a scheduled site. The abbey’s own trenches went down as much as 26 ft.' },
-  { id: 'stone', name: 'Walls, piers and buttresses', note: 'About 13,600 m³ of masonry, most of it magnesian limestone.' },
+  { id: 'stone', name: 'Walls, piers and buttresses', note: 'About 13,900 m³ of masonry, most of it magnesian limestone.' },
   { id: 'carve', name: 'Tracery, carving and sculpture', note: 'Window tracery, capitals, mouldings, portal and screen figures.' },
   { id: 'vault', name: 'Stone vaults', note: 'Rib vaults over the nave, aisles, transepts and choir.' },
   { id: 'roof', name: 'Oak and lead roofs, spire', note: 'Green-oak frames under cast lead, and the great spire.' },

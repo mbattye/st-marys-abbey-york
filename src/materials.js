@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { H, AW, XW, ZT, SUN } from './plan.js';
+import { H, AW, XW, XE, ZT, SUN } from './plan.js';
 const L = new THREE.Vector3(...SUN).normalize();
 export const SUNDIR = L;
 export const U = {                                   // shared uniforms
@@ -11,19 +11,19 @@ const f = n => Number(n).toFixed(4);
 const COMMON = /* glsl */`
 precision highp sampler3D;
 uniform float uT, uPaint, uPlan, uCut, uHi, uTime, uHasVol; uniform sampler2D uNoise, uGlass; uniform vec3 uL, uVMin, uVSize; uniform sampler3D uVolA, uVolB, uRuA, uRuB;
-float phaseAt(vec3 p){ float u=clamp((56.-p.x)/107.,0.,1.);
+float phaseAt(vec3 p){ float u=clamp((58.3-p.x)/111.3,0.,1.);
   if(p.y>21.9&&abs(p.x)<7.5&&abs(p.z)<7.5) return .66+.33*min(1.,(p.y-21.9)/56.);
   return .02+.56*u+.36*min(1.,max(0.,p.y)/29.4); }
-int zoneOf(vec3 p){ if(p.x<-48.65) return 0; if(abs(p.x)<6.9&&abs(p.z)<6.9) return 2; if(abs(p.z)>12.15&&p.x>-7.5&&p.x<13.5) return 3; if(abs(p.x)<5.4) return 3; return p.x<0.?1:4; }
+int zoneOf(vec3 p){ if(p.x<${f(XW+.6)}) return 0; if(abs(p.x)<6.9&&abs(p.z)<6.9) return 2; if(abs(p.z)>12.15&&p.x>-7.5&&p.x<13.5) return 3; if(abs(p.x)<5.4) return 3; return p.x<0.?1:4; }
 vec3 zoneCol(int z){ return z==0?vec3(.80,.33,.20):z==1?vec3(.90,.64,.16):z==2?vec3(.62,.10,.22):z==3?vec3(.16,.50,.46):vec3(.13,.29,.62); }
 vec3 volIrr(vec3 p, vec3 n){ vec3 q=(p+n*.55-uVMin)/uVSize; vec3 qc=clamp(q,0.,1.); 
   vec4 a=texture(uVolA,qc), b=texture(uVolB,qc); vec4 c=texture(uRuA,qc), d=texture(uRuB,qc); float k=smoothstep(.0,.06,uT-phaseAt(p)+.02); if(uT<.001) k=0.; if(uT>.999) k=1.;
   vec3 e1=a.rgb*a.rgb, e0=c.rgb*c.rgb; vec3 d1=b.rgb*2.-1., d0=d.rgb*2.-1.;
   return 8.*mix(e0*max(.12,1.+1.6*dot(n,d0)), e1*max(.12,1.+1.6*dot(n,d1)), k); }
 vec3 glassTex(vec2 g,float lod){ float c=mod(floor(g.x),4.); vec2 uv=vec2((c+clamp(fract(g.x),.03,.97))/4.,g.y); vec3 t=textureLod(uGlass,uv,lod).rgb; return t*t; }
-vec3 sunTint(vec3 p){ if(uT<.05||uCut<60.) return vec3(1.); float az=abs(p.z); if(!((az<11.4&&p.x>-49.4&&p.x<54.9)||(p.x>-5.4&&p.x<11.4&&az<21.9))) return vec3(1.); vec3 r=vec3(1.); float t,y,x;
-  t=(${f(AW+.1)}-p.z)/uL.z; if(t>0.8){ vec3 q=p+uL*t; if(q.y>3.9&&q.y<9.&&q.x>-49.&&q.x<54.&&!(q.x>-5.&&q.x<10.9)&&phaseAt(q)<uT) r=glassTex(vec2(q.x/1.1+20.,q.y/4.4),3.); }
-  t=(${f(H+.15)}-p.z)/uL.z; if(t>0.8){ vec3 q=p+uL*t; if(q.y>13.5&&q.y<18.7&&abs(q.x)>5.2&&q.x>-49.&&q.x<54.&&phaseAt(q)<uT) r=glassTex(vec2(q.x/.95+20.,q.y/3.8),3.); }
+vec3 sunTint(vec3 p){ if(uT<.05||uCut<60.) return vec3(1.); float az=abs(p.z); if(!((az<11.4&&p.x>${f(XW-.15)}&&p.x<${f(XE+.15)})||(p.x>-5.4&&p.x<11.4&&az<21.9))) return vec3(1.); vec3 r=vec3(1.); float t,y,x;
+  t=(${f(AW+.1)}-p.z)/uL.z; if(t>0.8){ vec3 q=p+uL*t; if(q.y>3.9&&q.y<9.&&q.x>${f(XW+.25)}&&q.x<${f(XE-.75)}&&!(q.x>-5.&&q.x<10.9)&&phaseAt(q)<uT) r=glassTex(vec2(q.x/1.1+20.,q.y/4.4),3.); }
+  t=(${f(H+.15)}-p.z)/uL.z; if(t>0.8){ vec3 q=p+uL*t; if(q.y>13.5&&q.y<18.7&&abs(q.x)>5.2&&q.x>${f(XW+.25)}&&q.x<${f(XE-.75)}&&phaseAt(q)<uT) r=glassTex(vec2(q.x/.95+20.,q.y/3.8),3.); }
   t=(${f(ZT+1.05)}-p.z)/uL.z; if(t>0.8){ vec3 q=p+uL*t; if(q.y>5.6&&q.y<17.4&&abs(q.x)<3.4&&phaseAt(q)<uT) r=glassTex(vec2(q.x/1.6+20.,q.y/6.4),3.5); }
   t=(${f(XW-1.05)}-p.x)/uL.x; if(t>0.8){ vec3 q=p+uL*t; if(q.y>9.&&q.y<18.4&&abs(q.z)<3.4&&phaseAt(q)<uT) r=glassTex(vec2(q.z/1.+20.,q.y/4.),3.5); }
   return r*1.15; }
@@ -107,6 +107,10 @@ function patch(mat, { mode = 3, kind = 'stone', tex, scale = 4, depth = false })
       #endif
       #if MODE<=1 && !defined(K_GLASS)
         if(!gl_FrontFacing&&uCut<60.&&abs(vWN.y)<.5){ int z=zoneOf(vWP); float hi=(uHi<-.5||abs(uHi-float(z))<.5)?1.:.3; bool cl=vWP.z>23.6||(vWP.z>14.5&&vWP.x<-8.5); c=vec3(0.); gRough=1.; gMetal=0.; gEmit=(cl?vec3(.10,.09,.08):zoneCol(z)*vec3(.62)*hi)*uPlan*1.5; }
+      #endif
+      #if MODE<=1
+        // near the slice, stone fades to the flat colour of the cut, so ledges inside the walls do not flash as it passes them
+        if(uCut<60.&&vWP.y>1.5){ float w=.92*smoothstep(4.2,.5,uCut-vWP.y)*uPlan; int z=zoneOf(vWP); float hi=(uHi<-.5||abs(uHi-float(z))<.5)?1.:.3; bool cl=vWP.z>23.6||(vWP.z>14.5&&vWP.x<-8.5); c*=1.-w; gMetal*=1.-w; gRough=mix(gRough,1.,w); gEmit=mix(gEmit,(cl?vec3(.10,.09,.08):zoneCol(z)*vec3(.62)*hi)*uPlan*1.5,w); }
       #endif
       diffuseColor.rgb=c;`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gMetal;')

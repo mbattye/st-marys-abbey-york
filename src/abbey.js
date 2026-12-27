@@ -1,6 +1,6 @@
 // Assembles the church from repeated units. Returns [{name, group, mat, geometry, matrices}]
 import * as THREE from 'three';
-import { B, H, AW, AT, NAVE, CHOIR, TRANS, XW, XE, ZT, Y, HEIGHTS, level, unlevel } from './plan.js';
+import { B, BT, H, AW, AT, NAVE, CHOIR, TRANS, XW, XE, ZT, Y, HEIGHTS, level, unlevel } from './plan.js';
 import { Builder, P, arch, trefoil, foil, circle, offset, sweep, bar, orders, cluster, shaftLevels, panel, plate, stringX, tracery, windowUnit, blindArcade, pairArcade, vaultBay, pinnacle, buttress, gableRoof, archY } from './kit.js';
 
 const M = (x, z, r = 0, y = 0) => new THREE.Matrix4().makeRotationY(r * Math.PI / 180).setPosition(x, y, z);
@@ -255,9 +255,10 @@ export function buildAbbey({ which = ['rebuilt','ruin','scaffold'], furnish = tr
     for (let i = 0; i < NAVE; i++) { (i%2?n2:n3).push(M(nv(i),-H),M(nv(i),H,180)); hv.push(M(nv(i),0)); av.push(M(nv(i),-(H+AW)/2+.35),M(nv(i),(H+AW)/2-.35)); if (i === 6) { dr.push(M(nv(i),-AW)); a3.push(M(nv(i),AW,180)); } else (i%2?a2:a3).push(M(nv(i),-AW),M(nv(i),AW,180)); const x = -H-B*(i+1); ap.push(M(x+(i===7?.0:0),-AW),M(x,AW,180)); piers.push(M(x,-H),M(x,H,180)); if (i<7) fly.push(M(x,-H),M(x,H,180)); }
     for (let i = 0; i < CHOIR; i++) { (i%2?n2:n3).push(M(ch(i),-H),M(ch(i),H,180)); hv.push(M(ch(i),0)); av.push(M(ch(i),-(H+AW)/2+.35),M(ch(i),(H+AW)/2-.35)); if (i) (i%2?a2:a3).push(M(ch(i),-AW),M(ch(i),AW,180)); const x = H+B*(i+1); if (i) ap.push(M(x,-AW),M(x,AW,180)); piers.push(M(x,-H),M(x,H,180)); if (i&&i<8) fly.push(M(x,-H),M(x,H,180)); }
     const solid3 = [], tap = [];
-    for (const s of [-1,1]) for (let i = 0; i < TRANS; i++) { const z = s*(H+B*(i+.5)), zl = s*(H+B*(i+1)); (i%2?n2:n3).push(M(H,z,-90)); hv.push(M(0,z,90)); piers.push(M(H,zl,-90)); if (i === 0) n3.push(M(-H,z,90)); else solid3.push(M(-H,z,90)); if (i) { av.push(M((H+AW)/2-.35,z,90)); (i%2?a2:a3).push(M(AW,z,-90)); } }
-    for (const s of [-1,1]) { tap.push(M(AW,s*(H+B*2),-90)); piers.push(M(-H,s*(H+B),90)); }
-    const wallShaft = new Builder(); cluster(wallShaft,'stone',0,W+.02,TRIPLE,slim(0,Y.spring),{seg:30}); { const t = new Builder(); buttress(t,1.1,[[8,1.5],[16,1.1],[22,.7]]); wallShaft.add(t,M(0,-W)); pinnacle(wallShaft,0,-W-.2,Y.head+.6,.7,4.2); } const ws = []; for (const s of [-1,1]) for (const k of [2,3]) ws.push(M(-H,s*(H+B*k)*(k===3?.995:1),90));
+    const T = (x, z, r) => M(x, z, r).multiply(new THREE.Matrix4().makeScale(BT/B, 1, 1));   // transept bays are shorter
+    for (const s of [-1,1]) for (let i = 0; i < TRANS; i++) { const z = s*(H+BT*(i+.5)), zl = s*(H+BT*(i+1)); (i%2?n2:n3).push(T(H,z,-90)); hv.push(T(0,z,90)); piers.push(M(H,zl,-90)); if (i === 0) n3.push(T(-H,z,90)); else solid3.push(T(-H,z,90)); if (i) { av.push(T((H+AW)/2-.35,z,90)); (i%2?a2:a3).push(T(AW,z,-90)); } }
+    for (const s of [-1,1]) { tap.push(M(AW,s*(H+BT*2),-90)); piers.push(M(-H,s*(H+BT),90)); }
+    const wallShaft = new Builder(); cluster(wallShaft,'stone',0,W+.02,TRIPLE,slim(0,Y.spring),{seg:30}); { const t = new Builder(); buttress(t,1.1,[[8,1.5],[16,1.1],[22,.7]]); wallShaft.add(t,M(0,-W)); pinnacle(wallShaft,0,-W-.2,Y.head+.6,.7,4.2); } const ws = []; for (const s of [-1,1]) for (const k of [2,3]) ws.push(M(-H,s*(H+BT*k)*(k===3?.995:1),90));
     add('main3',G,mainBay(3,0),n3); add('main2',G,mainBay(2,1),n2); add('solid',G,mainBay(3,2,{arcade:false}),solid3); add('wallShaft',G,wallShaft,ws); add('pier',G,pierUnit(),piers); add('flyer',G,flyer(),fly); add('vault',G,vaultU(2*H-1.2,Y.spring,Y.vault,.3),hv); add('aisleVault',G,vaultU(AW-H-1.35,Y.aisleSpring,Y.aisleVault,.24),av);
     add('aisle3',G,aisleBay(3,0),a3); add('aisle2',G,aisleBay(2,1),a2); add('aisleDoor',G,aisleBay(3,4,{door:true}),dr); add('aislePier',G,aislePier(),ap.concat(tap));
     add('crossPier',G,crossPier(),[M(-H,-H),M(H,-H),M(-H,H),M(H,H)]); add('towerSide',G,towerSide(),[M(0,-H-.2),M(0,H+.2,180),M(-H-.2,0,90),M(H+.2,0,-90)]); add('towerCorner',G,towerCorner(),[M(-H-1,-H-1,0),M(H+1,-H-1,-90),M(H+1,H+1,180),M(-H-1,H+1,90)]); add('spire',G,spire(),[M(0,0)]); add('lantern',G,lanternVault(),[M(0,0)]);
@@ -269,9 +270,9 @@ export function buildAbbey({ which = ['rebuilt','ruin','scaffold'], furnish = tr
     const lean = (x0,x1,s) => { const zo = s*(AW-.3), zi = s*(H+W-.05), n = [0,.93,s*.36]; r.quad('lead',[x0,Y.aisleHead+.35,zo],[x1,Y.aisleHead+.35,zo],[x1,14.85,zi],[x0,14.85,zi],n,n,n,n,P.EXT); }; for (const s of [-1,1]) { lean(XW-.5,-H-.5,s); lean(H+.5,XE+.5,s); const zo = s*(ZT+.5), zi = s*(AW-1), n = [.36,.93,0]; r.quad('lead',[AW-.3,Y.aisleHead+.35,zo],[AW-.3,Y.aisleHead+.35,zi],[H+W-.05,14.85,zi],[H+W-.05,14.85,zo],n,n,n,n,P.EXT); }
     add('roof',G,r,[M(0,0)]);
     const f = new Builder(), fl = (x0,x1,z0,z1,y,m='tiles') => { const n=[0,1,0]; f.quad(m,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],n,n,n,n,P.EXT); }; fl(XW-1.6,XE+.5,-AW-.4,AW+.4,.03); fl(-H-.4,AW+.4,-ZT-.4,-AW,.03); fl(-H-.4,AW+.4,AW,ZT+.4,.03);
-    f.box('stone',-61,XW-1.7,-.3,.02,-5,5); for (let i=0;i<3;i++) f.box('stone',XW-2.6-i*.4,XW-1.5,-.2,.02-i*.12+.0,-4,4); f.box('tiles',16.4,33.2,0,.15,-4.45,4.45,P.EXT); f.box('tiles',22.6,33.2,.15,.30,-4.45,4.45,P.EXT); f.box('tiles',26.2,33.2,.30,.45,-4.45,4.45,P.EXT); add('floor',G,f,[M(0,0)]);
-    if (furnish) { add('pulpitum',G,screen(),[M(-H-.2,0,90)]); add('roodScreen',G,roodScreen(),[M(-H-B,0,90)]); add('stalls',G,stalls(),[M(5.2,-H+2.75,0),M(5.2,H-2.75,180)]); add('altar',G,altar(),[M(31.0,0,-90)]); add('ladyAltar',G,altar(false),[M(51.6,0,-90)]);
-      add('corona',G,corona(),[M(-20.5,0,0,7.55),M(-36.5,0,0,7.55),M(24.5,0,0,7.55),M(43.7,0,0,7.55)]); add('rood',G,rood(),[M(-H-B,0,90,6.4)]); add('cloister',G,cloister(),[M(0,0)]); }
+    f.box('stone',-63,XW-1.7,-.3,.02,-5,5); for (let i=0;i<3;i++) f.box('stone',XW-2.6-i*.4,XW-1.5,-.2,.02-i*.12+.0,-4,4); f.box('tiles',16.9,34.4,0,.15,-4.45,4.45,P.EXT); f.box('tiles',23.4,34.4,.15,.30,-4.45,4.45,P.EXT); f.box('tiles',27.2,34.4,.30,.45,-4.45,4.45,P.EXT); add('floor',G,f,[M(0,0)]);
+    if (furnish) { add('pulpitum',G,screen(),[M(-H-.2,0,90)]); add('roodScreen',G,roodScreen(),[M(-H-B,0,90)]); add('stalls',G,stalls(),[M(5.2,-H+2.75,0),M(5.2,H-2.75,180)]); add('altar',G,altar(),[M(H+5*B-1.75,0,-90)]); add('ladyAltar',G,altar(false),[M(XE-3.2,0,-90)]);
+      add('corona',G,corona(),[M(-21.2,0,0,7.55),M(-37.9,0,0,7.55),M(25.4,0,0,7.55),M(45.4,0,0,7.55)]); add('rood',G,rood(),[M(-H-B,0,90,6.4)]); add('cloister',G,cloister(),[M(0,0)]); }
   }
   return parts;
 }

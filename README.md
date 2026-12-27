@@ -31,6 +31,7 @@ Detail is set by device and can be changed under Options (or `?q=low`, `mid`, `h
 | `tools/textures.py` | Generates every texture |
 | `tools/bake.mjs` | Path-traces the light volumes in `assets/vol` (about 7 minutes) |
 | `tools/film.mjs` | Renders the film to MP4 |
+| `tools/test-cut.mjs` | Checks that the plan view slice cannot flicker |
 | `tools/test.cjs` | Runs through the whole page in a browser: tour, walking, plan, film and recording |
 
 After changing the geometry or the sun, run `npm install && npm run bake`.
@@ -41,11 +42,17 @@ The main source is the measured survey by the Royal Commission on Historical Mon
 
 **Recorded or still standing**: eight-bay nave, three-bay transepts and nine-bay east arm, all aisled; the north aisle wall with its arcade of paired arches, equal windows of two and three lights, blind side arches and seventh-bay door; the diamond plan of the crossing piers; the west front fragment; the triforium (from William Lodge's drawing of about 1677); the places of the rood screen, pulpitum, stalls, altars and steps (from the abbey's Ordinal of the 1390s); the dates and people in the info points.
 
+**Scaled off the survey's precinct plan (fig. 12)**: bays of about 5.7 m in the nave and choir and 5.3 m in the transepts, and an inside length of about 108 m. The drawing is small, so treat these as good to about half a metre. No site measurement has been made.
+
 **Measured by eye from the survey's photographs**: the outline of the ruin, and the heights of the aisle windows and crossing pier. Treat them as good to about a metre.
 
-**Reconstruction by this model**: clerestory, high vault, tower and spire height, west gable and east window, glass, paint, the design of stalls and screens, cloister ranges and neighbouring buildings. Bay width is taken as 5.5 m throughout.
+**Reconstruction by this model**: clerestory, high vault, tower and spire height, west gable and east window, glass, paint, the design of stalls and screens, cloister ranges and neighbouring buildings. The spire and the high stone vault are the boldest guesses. The page and the film both label them conjectural.
 
 **Costs** are indicative. Quantities were worked out by hand from the model's dimensions and multiplied by assumed 2026 rates in `src/costs.js`. No building account for St Mary's was found, so the 1270 to 1294 figure is scaled from Salisbury (£28,000) and Westminster (£41,000 to £45,000). A quantity surveyor should review them before anyone relies on them.
+
+## Licence
+
+Code: [MIT](LICENSE). Film, pictures, model, text and figures: [CC BY 4.0](LICENSE-CONTENT.md). Share and adapt them, with credit.
 
 ## Third-party parts
 
