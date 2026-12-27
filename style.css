@@ -49,3 +49,4 @@ h1,h2,h3{font-family:Alegreya,Georgia,serif;font-weight:700;line-height:1.08;mar
 
 #card .step{position:sticky;bottom:0;background:var(--paper);padding-bottom:16px}#card{padding-bottom:0}
 @media(max-width:760px),(max-height:500px){#card .step{padding-bottom:calc(14px + var(--sb))}#card{padding-bottom:0}}
+claude-share{margin-left:auto;--claude-color:#1d1a16;--claude-background:var(--paper);--claude-height:44px}claude-share:not(:defined){display:none}claude-share:defined+#menu{margin-left:0}
