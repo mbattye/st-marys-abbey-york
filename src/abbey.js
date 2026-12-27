@@ -186,7 +186,8 @@ function cloister() {
   for (let i = 0; i < 6; i++) { b.add(cb, M(-37.3+4*i+1.8, zN, 180)); b.add(cb, M(-37.3+4*i+1.8, zS, 0)); b.add(cb, M(-37.6, zN+4*i+2, -90)); b.add(cb, M(-13.4, zN+4*i+2, 90)); }
   const slope = (a,c,d,e,n) => b.quad('lead',a,c,d,e,n,n,n,n,P.EXT); slope([x0,6.2,z0],[x1,6.2,z0],[x1,4.9,zN],[x0,4.9,zN],[0,.95,.3]); slope([x0,6.2,zS+4.2],[x1,6.2,zS+4.2],[x1,4.9,zS],[x0,4.9,zS],[0,.95,-.3]); slope([x0,6.2,z0],[-37.6,4.9,z0],[-37.6,4.9,zS+4],[x0,6.2,zS+4],[.3,.95,0]); slope([x1,6.2,z0],[-13.4,4.9,z0],[-13.4,4.9,zS+4],[x1,6.2,zS+4],[-.3,.95,0]);
   const range = (a,c,d,e,hh,rr,ax) => { b.box('stone',a,c,0,hh,d,e); gableRoof(b,'lead',a,c,d,e,hh,rr,ax,.4); const m = ax==='x'?(d+e)/2:(a+c)/2; if (ax==='x') for (const [x,s] of [[a,-1],[c,1]]) b.tri('stone',[x,hh,d],[x,hh,e],[x,rr,m],[s,0,0],[s,0,0],[s,0,0],P.EXT); else for (const [z,s] of [[d,-1],[e,1]]) b.tri('stone',[a,hh,z],[c,hh,z],[m,rr,z],[0,0,s],[0,0,s],[0,0,s],P.EXT); };
-  range(x1,x1+9.5,ZT+1.2,58,9.5,15,'z'); range(x0,x1,zS+4.2,zS+14,9,14.5,'x'); range(x0-9,x0,z0+2,zS+14,8.5,13.5,'z'); range(x1+9.5,x1+27,30,42,11,18,'x');
+  // 5 cm between neighbours: end walls in the same plane flicker
+  range(x1,x1+9.5,ZT+1.2,58,9.5,15,'z'); range(x0+.05,x1-.05,zS+4.2,zS+14,9,14.5,'x'); range(x0-9,x0,z0+2,zS+14,8.5,13.5,'z'); range(x1+9.55,x1+27,30,42,11,18,'x');
   const ww = (x,z,r,y) => { const t = new Builder(); const p = arch(1.3,2.4,1.12,0); plate(t,'glass',p,.05,{nz:-1,lightW:.65}); sweep(t,'stone',p,[[0,.06],[-.05,-.16],[.12,-.2],[.2,0]],{paint:P.EXT,centre:[.07,.3]}); sweep(t,'stone',[[0,0],[0,3.4]],bar(.09,.12,-.02),{closedProf:true,paint:P.EXT}); b.add(t,M(x,z,r,y)); };
   for (let i = 0; i < 7; i++) { ww(-39+i*4.4, zS+14.0, 180, 3.8); ww(x1+9.5, 26+i*4.3, -90, 4.4); ww(x0-9, z0+5+i*5, 90, 3.4); } for (let i = 0; i < 4; i++) { ww(x1+12+i*3.9, 42, 180, 4); ww(x1+12+i*3.9, 30, 0, 4); } return b;
 }
