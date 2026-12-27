@@ -202,6 +202,17 @@ export function blindArcade(b, x0, x1, n, yb, y0, yTop, zWall, dir, { d = .2, pa
   for (let i = 0; i <= n; i++) cluster(b, 'stone', x0+s*i, zWall+dir*d*.62, [[0,0,.062]], shaftLevels(yb, y0, { base:.035, cap:.06, capH:.2, leaf:6, paint:2.95 }), { seg: 12 });
 }
 
+/** The abbey's own wall arcade (RCHME 1975): each arch holds two smaller uncusped arches beneath a roundel. */
+export function pairArcade(b, x0, x1, n, yb, y0, yTop, zWall, dir, { d = .2, paint = P.WALL } = {}) {
+  const s = (x1-x0)/n, sw = s/2-.13, rise = sw*.8, r = s*.13, cy = y0+rise+r*.95, subs = [], rounds = [];
+  for (let i = 0; i < n; i++) { const xc = x0+s*(i+.5); for (const q of [-1,1]) subs.push(arch(sw, y0, rise, null, xc+q*s*.25, 10)); rounds.push(circle(r, xc, cy, 18)); }
+  const out = [[x0, y0-.02]]; for (const h of subs) out.push([h[0][0], y0-.02], ...h, [h[h.length-1][0], y0-.02]); out.push([x1,y0-.02],[x1,yTop],[x0,yTop]);
+  panel(b, 'stone', out, rounds, Math.min(zWall, zWall+dir*d), Math.max(zWall, zWall+dir*d), nv => nv.z*dir > .5 ? paint : 2.95); const z = zWall+dir*(d+.005);
+  for (const h of subs) sweep(b, 'stone', h, bar(.06,.06,z), { closedProf: true, paint: 2.05 }); for (const c of rounds) sweep(b, 'stone', c, bar(.07,.07,z), { closedPath: true, closedProf: true, paint: 2.35 });
+  for (let i = 0; i < n; i++) sweep(b, 'stone', arch(s-.1, y0, Math.min(yTop-y0-.06, s*.80), null, x0+s*(i+.5), 14), bar(.10,.12,z+dir*.02), { closedProf: true, paint: 2.05 });
+  for (let i = 0; i <= 2*n; i++) cluster(b, 'stone', x0+s*i/2, zWall+dir*d*.62, [[0,0,i%2 ? .05 : .062]], shaftLevels(yb, y0, { base:.035, cap:.06, capH:.2, leaf:6, paint:2.95 }), { seg: 12 });
+}
+
 // ---------- vaults ----------
 /** Quadripartite rib vault with ridge ribs over a bay (width bx along x, span sz along z), springing at y0. */
 export function vaultBay(b, bx, sz, y0, rise, { rw = .3, ridge = true, trans = true, wall = true } = {}) {

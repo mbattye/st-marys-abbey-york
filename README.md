@@ -31,14 +31,19 @@ Detail is set by device and can be changed under Options (or `?q=low`, `mid`, `h
 | `tools/textures.py` | Generates every texture |
 | `tools/bake.mjs` | Path-traces the light volumes in `assets/vol` (about 7 minutes) |
 | `tools/film.mjs` | Renders the film to MP4 |
+| `tools/test.cjs` | Runs through the whole page in a browser: tour, walking, plan, film and recording |
 
 After changing the geometry or the sun, run `npm install && npm run bake`.
 
 ## What is evidence and what is not
 
-**From published records** (RCHME York IV, York HER, Historic England, VCH, read through search extracts): eight-bay nave, three-bay transepts and nine-bay east arm, all aisled; central tower; overall length of about 350 ft; alternating two- and three-light aisle windows over wall arcading; the standing north aisle, west front fragment and north-west crossing pier; magnesian limestone; the dates and people in the info points.
+The main source is the measured survey by the Royal Commission on Historical Monuments: [City of York, volume 4 (1975)](https://www.british-history.ac.uk/rchme/york/vol4/pp3-29).
 
-**Reconstruction by this model**: bay width, all heights above the ruin, vaults, triforium and clerestory design, tower and spire height, east and west windows, glass, paint, furnishings, cloister ranges and neighbouring buildings. The exact outline of the standing ruin is modelled by eye, not from a survey.
+**Recorded or still standing**: eight-bay nave, three-bay transepts and nine-bay east arm, all aisled; the north aisle wall with its arcade of paired arches, equal windows of two and three lights, blind side arches and seventh-bay door; the diamond plan of the crossing piers; the west front fragment; the triforium (from William Lodge's drawing of about 1677); the places of the rood screen, pulpitum, stalls, altars and steps (from the abbey's Ordinal of the 1390s); the dates and people in the info points.
+
+**Measured by eye from the survey's photographs**: the outline of the ruin, and the heights of the aisle windows and crossing pier. Treat them as good to about a metre.
+
+**Reconstruction by this model**: clerestory, high vault, tower and spire height, west gable and east window, glass, paint, the design of stalls and screens, cloister ranges and neighbouring buildings. Bay width is taken as 5.5 m throughout.
 
 **Costs** are indicative. Quantities were worked out by hand from the model's dimensions and multiplied by assumed 2026 rates in `src/costs.js`. No building account for St Mary's was found, so the 1270 to 1294 figure is scaled from Salisbury (£28,000) and Westminster (£41,000 to £45,000). A quantity surveyor should review them before anyone relies on them.
 

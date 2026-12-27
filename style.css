@@ -46,3 +46,6 @@ h1,h2,h3{font-family:Alegreya,Georgia,serif;font-weight:700;line-height:1.08;mar
 }
 @media(max-height:500px){#plan{left:auto;top:0;height:auto;width:46vw;padding-top:14px}#card{right:auto;width:min(420px,52vw);max-height:78vh}#bar{flex-wrap:nowrap}#stick{bottom:84px}.carded #bar{display:flex}#card{bottom:calc(70px + var(--sb))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#card .step{position:sticky;bottom:0;background:var(--paper);padding-bottom:16px}#card{padding-bottom:0}
+@media(max-width:760px),(max-height:500px){#card .step{padding-bottom:calc(14px + var(--sb))}#card{padding-bottom:0}}

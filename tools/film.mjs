@@ -1,7 +1,7 @@
-// Renders the film frame by frame (needs Playwright + ffmpeg).  node tools/film.mjs wide|tall out.mp4 [fps] [from] [to]
+// Renders the film frame by frame (needs Playwright + ffmpeg).  node tools/film.mjs wide|tall out.mp4 [fps] [from] [to] [low|mid|high] [short side in pixels]
 import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
 const req = createRequire(import.meta.url), { chromium } = req('playwright'), srv = req('./serve.cjs')();
-const [,, kind = 'wide', out = 'film.mp4', fps = 25, from = 0, to = 1e9, q = 'mid'] = process.argv, [W, H] = kind === 'wide' ? [1920,1080] : [1080,1920];
+const [,, kind = 'wide', out = 'film.mp4', fps = 25, from = 0, to = 1e9, q = 'mid', px = 1080] = process.argv, L = Math.round(px*16/9), [W, H] = kind === 'wide' ? [L,+px] : [+px,L];
 const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on('pageerror', e => console.log('PAGEERR', e.message));
 await p.goto(`http://localhost:${srv.address().port}/?q=${q}&still`); await p.waitForSelector('#introgo:not([hidden])', { timeout: 170000 });
 const len = await p.evaluate(async ([W,H]) => { await document.fonts.ready; await document.fonts.load('700 40px Alegreya'); await document.fonts.load('500 40px "Alegreya Sans"'); await document.fonts.load('400 40px "Alegreya Sans"'); const { A } = __abbey; A.renderer.setPixelRatio(1); A.resize(W,H); A.renderer.shadowMap.autoUpdate = false; window.cx = Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d'); return __abbey.LENGTH; }, [W,H]);
