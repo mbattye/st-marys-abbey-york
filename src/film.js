@@ -1,0 +1,31 @@
+// The shareable film: a list of shots, playable live, recordable in the browser, or rendered frame by frame (tools/film.mjs).
+import * as THREE from 'three';
+const V = a => new THREE.Vector3(...a);
+export const SHOTS = [
+  { d: 6.0, T: [0,0], p: [[-52,2.0,17],[-38,2.3,14],[-24,2.6,11]], l: [[-34,6,-11],[-27,5.5,-11],[-14,6.5,-9]], cap: ['St Mary’s Abbey, York', 'The Museum Gardens today'], title: true },
+  { d: 14.5, T: [0,1], p: [[-72,20,54],[-50,30,62],[-22,34,64],[30,30,62]], l: [[-22,5,-4],[-12,9,0],[-2,16,0],[-2,26,0]], cap: ['Rebuilt in the order it was built', 'East arm first, then crossing, transepts and nave: 1270 to 1294'], ease: true },
+  { d: 5.0, T: [1,1], p: [[-92,3,10],[-79,2.2,6],[-66,1.9,2.6]], l: [[-30,22,0],[-38,17,0],[-48,8,.6]], cap: ['The west front', 'As it may have looked about 1300'] },
+  { d: 9.0, T: [1,1], p: [[-48,1.8,.4],[-34,2.0,-1.2],[-18,2.2,-1.0],[-9,2.4,0]], l: [[-10,7,0],[-6,10,1],[2,13,0],[8,10,0]], cap: ['The nave', 'Eight bays of limestone, limewash, colour and glass'] },
+  { d: 5.0, T: [1,1], p: [[-3,1.7,2.0],[-.5,1.7,.6],[1.5,1.8,-.8]], l: [[-2,28,-2],[0,31,0],[2,28,2]], cap: ['The crossing', 'Lightning struck the steeple in 1377'] },
+  { d: 7.0, T: [1,1], p: [[8,2.1,0],[18,2.3,0],[29,2.6,0]], l: [[34,5.6,0],[42,6.2,0],[52,8.5,0]], cap: ['The monks’ choir', 'Fifty monks still sang here in 1539'] },
+  { d: 7.5, T: [1,1], p: [[1,150,38],[1,166,8],[1,170,.02]], l: [[1,0,0],[1,0,0],[1,0,0]], plan: [0,1], fov: 42, cap: null, cost: true },
+  { d: 4.0, T: [1,0], p: [[-40,3,24],[-36,3,21]], l: [[-22,8,-9],[-22,7,-10]], cap: ['Walk through it yourself', 'Free to use for teaching'], end: true },
+];
+export const LENGTH = SHOTS.reduce((s, q) => s+q.d, 0);
+const ss = t => t*t*(3-2*t);
+const curves = SHOTS.map(s => ({ p: new THREE.CatmullRomCurve3(s.p.map(V)), l: new THREE.CatmullRomCurve3(s.l.map(V)) }));
+export function at(time) {
+  let i = 0, t = Math.max(0, Math.min(LENGTH-1e-4, time)); while (t >= SHOTS[i].d) t -= SHOTS[i++].d; const s = SHOTS[i], u = t/s.d, e = s.ease ? u : ss(u)*.35+u*.65, c = curves[i];
+  const fade = Math.min(1, Math.min(t/.45, (s.d-t)/.45)); const k = s.ease ? Math.min(1, Math.max(0, (u-.07)/.84)) : ss(u);
+  return { i, shot: s, u, local: t, fade: i === 0 && t < .45 ? t/.45 : fade, T: s.T[0]+(s.T[1]-s.T[0])*k, pos: c.p.getPoint(e), look: c.l.getPoint(e), plan: s.plan ? ss(Math.min(1, u*1.7)) : 0, fov: s.fov || 58 };
+}
+/** Captions and cost card, drawn on a 2D canvas so they end up inside the video file. */
+export function overlay(x, W, Hh, f, cost) {
+  const m = Math.min(W, Hh), pad = m*.06, tall = Hh > W; x.save(); x.textBaseline = 'alphabetic'; const inn = Math.min(1, f.local/.7), a = Math.min(inn, Math.min(1, (f.shot.d-f.local)/.5));
+  if (f.shot.cap) { const g = x.createLinearGradient(0, Hh*.62, 0, Hh); g.addColorStop(0, 'rgba(12,10,8,0)'); g.addColorStop(1, 'rgba(12,10,8,.72)'); x.fillStyle = g; x.fillRect(0, Hh*.62, W, Hh*.38); x.globalAlpha = a; x.fillStyle = '#fff'; const big = f.shot.title || f.shot.end; let fs = m*(big ? .088 : .062); x.font = `700 ${fs}px Alegreya, serif`; const wmax = W-pad*2; while (x.measureText(f.shot.cap[0]).width > wmax) { fs *= .95; x.font = `700 ${fs}px Alegreya, serif`; }
+    let f2 = m*.036; x.font = `500 ${f2}px "Alegreya Sans", sans-serif`; const words = f.shot.cap[1].split(' '), lines = ['']; for (const w of words) { const t = lines[lines.length-1]+(lines[lines.length-1] ? ' ' : '')+w; if (x.measureText(t).width > wmax) lines.push(w); else lines[lines.length-1] = t; } const y = Hh-pad-(lines.length-1)*f2*1.25; lines.forEach((s, i) => x.fillText(s, pad, y+i*f2*1.25)); x.font = `700 ${fs}px Alegreya, serif`; x.fillText(f.shot.cap[0], pad, y-f2*1.5); }
+  if (f.shot.cost) { const k = ss(Math.min(1, Math.max(0, (f.local-1.6)/1.2))), n = ss(Math.min(1, Math.max(0, (f.local-1.8)/2.2))); x.globalAlpha = k*Math.min(1, (f.shot.d-f.local)/.5); const w = tall ? W-pad*2 : W*.36, h = tall ? Hh*.33 : Hh-pad*2, X = W-pad-w, Yy = tall ? Hh-pad-h : pad; x.fillStyle = '#fff'; x.fillRect(X, Yy, w, h); const p = m*.04; x.fillStyle = '#1d1a16'; x.font = `500 ${m*.030}px "Alegreya Sans", sans-serif`; x.fillText('To rebuild the church today, about', X+p, Yy+p+m*.02); x.font = `700 ${m*.105}px Alegreya, serif`; x.fillText(cost.money(cost.total*n), X+p, Yy+p+m*.125);
+    const top = Yy+p+m*.165, bw = w-p*2, n5 = cost.zones.length, rh = Math.min(m*.082, (h-(top-Yy)-p-m*(tall ? .06 : .20))/n5), mx = Math.max(...cost.zones.map(z => z.v)); cost.zones.forEach((z, i) => { const y = top+i*rh; x.fillStyle = z.c; x.fillRect(X+p, y+rh*.52, bw*z.v/mx*n, rh*.2); x.fillStyle = '#1d1a16'; x.font = `500 ${rh*.38}px "Alegreya Sans", sans-serif`; x.fillText(z.n, X+p, y+rh*.38); x.textAlign = 'right'; x.fillText(cost.money(z.v), X+p+bw, y+rh*.38); x.textAlign = 'left'; });
+    x.fillStyle = '#1d1a16'; const fy = Yy+h-p; x.font = `500 ${m*.027}px "Alegreya Sans", sans-serif`; if (!tall) { x.fillText('In 1270 to 1294, perhaps £16,000:', X+p, fy-m*.075); x.fillText('some 210 people at work for 24 years.', X+p, fy-m*.041); } x.fillStyle = '#6b635a'; x.font = `400 ${m*.021}px "Alegreya Sans", sans-serif`; x.fillText('Indicative estimates, not a professional costing.', X+p, fy); }
+  x.globalAlpha = 1; if (f.fade < 1) { x.fillStyle = `rgba(8,7,6,${1-Math.max(0, f.fade)})`; x.fillRect(0, 0, W, Hh); } x.restore();
+}

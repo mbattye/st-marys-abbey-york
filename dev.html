@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
+<script type=module>
+import {createScene} from './src/scene.js'; const q=new URLSearchParams(location.search);
+const a=await createScene(document.getElementById('c'),{quality:q.get('q')||'high',dpr:1,preserve:true}); a.resize(+(q.get('w')||1280),+(q.get('h')||720));
+window.shot=(t,p,l,o={})=>{a.setT(t);a.camera.fov=o.fov||62;a.camera.updateProjectionMatrix();a.camera.position.set(...p);a.camera.lookAt(...l);a.camera.updateMatrixWorld();a.aoOn=o.ao!==false;a.setPlan(o.plan||0,o.cut||200);a.exposure=o.exp||a.targetExposure();if(o.paint!==undefined)a.U.uPaint.value=o.paint;a.render(.0001);a.render(.0001);return [a.exposure,a.renderer.info.render.triangles]};window.api=a;window.ready=1;
+</script>

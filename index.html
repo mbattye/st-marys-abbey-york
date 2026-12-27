@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>St Mary's Abbey, York</title>
+<meta name="claude:search" content="A 3D walk-through of St Mary's Abbey church in York's Museum Gardens. Visitors see the ruin as it is today, watch it rebuilt to its appearance around 1300, then walk the nave, crossing and choir on a phone or computer. Info points tell its history, and a coloured plan view shows estimated rebuilding costs beside medieval ones. Also: virtual tour, reconstruction, heritage model.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Walk through St Mary's Abbey, York: the ruin as it stands today, and the great church rebuilt as it may have looked about 1300.">
+<meta name="theme-color" content="#1b1713">
+<meta property="og:title" content="St Mary's Abbey, York: from ruin to rebuilt"><meta property="og:description" content="Walk through the ruin today and the church as it may have looked about 1300. History, costs and film included."><meta property="og:type" content="website"><meta property="og:image" content="media/poster.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
+</head>
+<body class="loading">
+<canvas id="view" aria-label="3D view of St Mary's Abbey. Drag to look round, use the arrow keys or W A S D to walk."></canvas>
+<div id="fade"></div><div id="tags" aria-label="Information points"></div>
+<section id="intro">
+  <div>
+    <h1>St Mary’s Abbey, York</h1>
+    <p>One long wall and a broken doorway stand in the Museum Gardens. Around 1300 they belonged to one of the great churches of the north. See it as it is today, then put it back.</p>
+    <div class="row" id="introgo" hidden><button class="main" id="go">Rebuild the abbey</button><button id="goruin">Explore the ruin first</button></div>
+    <div id="prog"><span id="progt">Loading</span><i><b id="progb"></b></i></div>
+  </div>
+</section>
+<header id="top" hidden><button id="home" title="Back to the start">St Mary’s Abbey</button><span id="where"></span><button id="menu" aria-expanded="false" aria-controls="sheet">Options</button></header>
+<aside id="card" hidden aria-live="polite"></aside>
+<aside id="plan" hidden></aside>
+<aside id="sheet" hidden></aside>
+<div id="hint" hidden></div>
+<div id="stick" hidden aria-hidden="true"><i></i></div>
+<nav id="bar" hidden>
+  <label id="time"><span>Today</span><input id="t" type="range" min="0" max="1000" value="0" aria-label="From the ruin today to the rebuilt church"><span>Rebuilt</span></label>
+  <div class="seg" role="group" aria-label="Mode"><button id="m-tour">Tour</button><button id="m-walk">Walk</button><button id="m-plan">Plan and costs</button><button id="m-film">Film</button></div>
+</nav>
+<div id="cine" hidden><canvas id="ovl"></canvas><div class="row"><button id="cstop">Stop</button><span id="cstat"></span></div></div>
+<noscript>This page needs JavaScript and WebGL 2.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

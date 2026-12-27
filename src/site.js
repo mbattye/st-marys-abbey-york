@@ -1,0 +1,53 @@
+// Museum Gardens today, and what stood round the church then. Neighbouring buildings are simplified and indicatively placed.
+import * as THREE from 'three';
+import { Builder, P, gableRoof, cluster, arch, sweep, bar, plate, pinnacle } from './kit.js';
+import { AW, XW, XE, ZT } from './plan.js';
+const M = (x, z, r = 0, y = 0) => new THREE.Matrix4().makeRotationY(r*Math.PI/180).setPosition(x, y, z);
+const rng = s => () => { s = (s*16807) % 2147483647; return s/2147483647; };
+export const inChurch = (x, z, m = 1.5) => (x > XW-3-m && x < XE+3+m && Math.abs(z) < AW+3+m) || (x > -9-m && x < 15+m && Math.abs(z) < ZT+3+m);
+const inCloister = (x, z) => x > -52 && x < 20 && z > 10 && z < 62;
+
+function museum() { // Yorkshire Museum, 1830: Greek Revival, Doric portico to the south
+  const b = new Builder(), w = 17, d = 11, h = 8.6; b.box('stone', -w, w, 0, h, -d, d); b.box('stone', -w-.4, w+.4, h, h+.8, -d-.4, d+.4); gableRoof(b,'lead',-w,w,-d,d,h+.8,h+4,'x',.3);
+  const y0 = 1.0; for (let i = 0; i < 5; i++) b.box('stone', -7.5-i*.35, 7.5+i*.35, 0, y0-i*.2, d, d+4.6+i*.4); for (let i = 0; i < 4; i++) cluster(b,'stone',-6+i*4,d+3.6,[[0,0,.62]],[[y0,0,3],[4,-.03,3],[7.3,-.12,3],[7.45,-.02,3],[7.75,.2,3],[7.8,.25,3]],{seg:22}); for (let i=0;i<4;i++) b.box('stone',-6.9+i*4,-5.1+i*4,7.8,8.1,d+2.7,d+4.5);
+  b.box('stone',-7.2,7.2,8.1,9.6,d,d+4.6); b.box('stone',-7.5,7.5,9.5,9.8,d-.1,d+4.9); const T=[0,12.4,d+4.7],n=[0,0,1]; b.tri('stone',[-7.5,9.8,d+4.7],[7.5,9.8,d+4.7],T,n,n,n,3); gableRoof(b,'lead',-7.6,7.6,0,d+4.9,9.8,12.5,'z',.1);
+  for (const s of [-1,1]) for (const x of [9.5,14]) { b.box('dark',s*x-.75,s*x+.75,2.2,5.6,d-.02,d+.03); b.box('stone',s*x-1.05,s*x+1.05,5.6,6,d,d+.2); } b.box('dark',-1.1,1.1,y0,5,d-.02,d+.04); for (let i=0;i<6;i++) for (const s of [-1,1]) b.box('dark',s*w-.03,s*w+.03,2.4,5.4,-8.4+i*3.2,-7+i*3.2); return b;
+}
+function chapel(L, W, h, r, tw) { const b = new Builder(); b.box('stone',-L,L,0,h,-W,W); gableRoof(b,'lead',-L,L,-W,W,h,r,'x',.4); for (const s of [-1,1]) b.tri('stone',[s*L,h,-W],[s*L,h,W],[s*L,r,0],[s,0,0],[s,0,0],[s,0,0],3); b.box('stone',-L-6,-L,0,tw,-3,3); for (const [x,z] of [[-L-5.7,-2.7],[-L-.3,-2.7],[-L-5.7,2.7],[-L-.3,2.7]]) pinnacle(b,x,z,tw,.7,3); for (let i=0;i<5;i++) for (const s of [-1,1]) b.box('dark',-L+2+i*(2*L/5.4),-L+3.6+i*(2*L/5.4),h*.3,h*.75,s*W-.04,s*W+.04); b.box('dark',-L-3.8,-L-2.2,tw*.62,tw*.85,-3.05,3.05); return b; }
+function minster() { // York Minster on the skyline, silhouette only
+  const b = new Builder(); b.box('stone',-80,80,0,29,-8,8); b.box('stone',-80,80,0,15,-16,16); b.box('stone',-12,12,0,29,-34,34); gableRoof(b,'lead',-80,80,-8,8,29,39,'x'); gableRoof(b,'lead',-8,8,-34,34,29,39,'z');
+  b.box('stone',-9,9,0,60,-9,9); for (const x of [-9,9]) for (const z of [-9,9]) pinnacle(b,x,z,60,2,5); for (const s of [-1,1]) { b.box('stone',-84,-72,0,56,s*11-5.5,s*11+5.5); for (const x of [-83,-73]) for (const z of [-5,5]) pinnacle(b,x,s*11+z,56,1.6,7); for (let i=0;i<8;i++) { b.box('dark',-66+i*8,-63+i*8,17,27,s*8-.1,s*8+.1); b.box('dark',14+i*8,17+i*8,17,27,s*8-.1,s*8+.1); b.box('dark',-85.1,-71.9,32,50,s*11-1.6,s*11+1.6); } b.box('dark',-4.5,4.5,38,56,s*9.1-.1,s*9.1+.1);} for (let i=-9;i<=9;i++) if (i) pinnacle(b,i*8.4,-16,15,1.4,9), pinnacle(b,i*8.4,16,15,1.4,9); return b;
+}
+function precinct() { const b = new Builder(); const run = (x0,x1,z0,z1) => { b.box('stone',Math.min(x0,x1)-.4,Math.max(x0,x1)+.4,0,4.6,Math.min(z0,z1)-.4,Math.max(z0,z1)+.4); const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/2.2); for(let i=0;i<n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t; b.box('stone',x-(x1!==x0?.6:.4),x+(x1!==x0?.6:.4),4.6,5.7,z-(z1!==z0?.6:.4),z+(z1!==z0?.6:.4));} };
+  run(-110,120,-62,-62); run(-110,-110,-62,130); for (const [x,z] of [[-110,-62],[-50,-62],[15,-62],[80,-62],[120,-62],[-110,30],[-110,130]]) { cluster(b,'stone',x,z,[[0,0,4]],[[0,0,3],[7.5,0,3],[7.6,.25,3],[9,.25,3]],{seg:28}); } return b; }
+function town() { const b = new Builder(), r = rng(77); for (let i = 0; i < 300; i++) { const a = -2.6+r()*4.1, R = 165+r()*r()*420, x = R*Math.cos(a)*1.1, z = R*Math.sin(a)-10; if (z > 95) continue; const w = 5+r()*7, d = 4+r()*5, h = 5+r()*6; const k = r(), m = k<.55?'#7c4a38':k<.8?'#8d7a64':'#b5a890', t = new Builder(); t.box(m,-w,w,0,h,-d,d); gableRoof(t,'#5e3a2c',-w,w,-d,d,h,h+d*.95,'x',.3); for (const s of [-1,1]) t.tri(m,[s*w,h,-d],[s*w,h,d],[s*w,h+d*.95,0],[s,0,0],[s,0,0],[s,0,0],3); t.box(m,w*.5,w*.5+1,h,h+d*1.25,-.5,.5); b.add(t,M(x,z,Math.round(r()*4)*45+r()*14)); } return b; }
+
+export function buildSite(getMat, addPart, T, { low = false } = {}) {
+  const g = new THREE.Group(), add = (name, group, b, mats) => { const q = b.geometries(); for (const k in q) addPart({ name, group, mat: k, geometry: q[k], matrices: mats }); };
+  // ground
+  const gg = new THREE.PlaneGeometry(1400, 1400, 90, 90); gg.rotateX(-Math.PI/2); { const p = gg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), near = Math.max(0, Math.min(1, (z-70)/110)); p.setY(i, -near*near*(3-2*near)*4.5 - .03); } gg.computeVertexNormals(); gg.setAttribute('aP', new THREE.BufferAttribute(new Float32Array(p.count).fill(3), 1)); }
+  addPart({ name:'ground', group:'static', mat:'grass', geometry:gg, matrices:[M(0,0)], noCast:true });
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(1400, 60), new THREE.MeshStandardMaterial({ color:0x39453a, roughness:.12, metalness:.1 })); river.rotation.x = -Math.PI/2; river.rotation.z = .12; river.position.set(-40,-4.3,215); g.add(river);
+  // paths
+  const b = new Builder(), path = (pts, w) => { for (let i = 0; i < pts.length-1; i++) { const a = pts[i], c = pts[i+1], l = Math.hypot(c[0]-a[0],c[1]-a[1]), nx = -(c[1]-a[1])/l*w/2, nz = (c[0]-a[0])/l*w/2, n=[0,1,0], ex=(c[0]-a[0])/l*w*.3, ez=(c[1]-a[1])/l*w*.3; b.quad('gravel',[a[0]+nx-ex,.005+i*.0012,a[1]+nz-ez],[c[0]+nx+ex,.005+i*.0012,c[1]+nz+ez],[c[0]-nx+ex,.005+i*.0012,c[1]-nz+ez],[a[0]-nx-ex,.005+i*.0012,a[1]-nz-ez],n,n,n,n,3); } };
+  path([[-108,6],[-90,2],[-74,0],[-62,0]],3.4); path([[-74,0],[-66,10],[-58,24],[-44,64],[-10,72],[30,73],[62,66],[92,44],[112,20]],2.8); path([[-74,0],[-64,-14],[-55,-20],[0,-31],[40,-24],[70,-22],[92,-4],[92,44]],2.4); add('paths','static',b,[M(0,0)]);
+  add('museum','ruin',(() => { const m = museum(); return m; })(),[M(24,47)]);
+  add('olave','static',chapel(13,6,7.5,12,17),[M(-68,-44)]); add('minster','static',minster(),[M(390,95,6)]); add('wall','static',precinct(),[M(0,0)]); add('town','static',town(),[M(0,0)]);
+  // trees
+  const r = rng(4242), tr = [], spots = [[-78,-26],[-84,18],[-70,38],[-62,58],[-88,52],[-36,-46],[-14,-44],[12,-46],[38,-44],[64,-40],[84,-30],[78,16],[86,34],[100,8],[70,-8],[104,-38],[-98,-22],[-30,84],[-4,92],[24,96],[52,90],[78,76],[100,60],[-60,86],[-92,84],[120,40],[-46,-38],[132,-20],[-50,104],[10,112],[60,112]];
+  for (const [x,z] of spots) tr.push([x+r()*4-2, z+r()*4-2, .8+r()*.7]);
+  const trunk = new Builder(); cluster(trunk,'#4a3d2e',0,0,[[0,0,.42],[.2,.1,.3]],[[-1,.35,3],[.4,.08,3],[2,0,3],[5,-.1,3],[9,-.27,3]],{seg:14}); for (let i=0;i<6;i++){ const t=new Builder(); cluster(t,'#4a3d2e',0,0,[[0,0,.16]],[[0,0,3],[4.2,-.11,3]],{seg:6}); trunk.add(t,new THREE.Matrix4().makeRotationY(i*1.1).multiply(new THREE.Matrix4().makeRotationX(.55+.15*(i%3))).setPosition(0,3+i*.7,0)); }
+  const gy = z => { const n = Math.max(0,Math.min(1,(z-70)/110)); return -n*n*(3-2*n)*4.5; };
+  add('trunks','static',trunk,tr.map(t => M(t[0],t[1],t[2]*400,gy(t[1])).multiply(new THREE.Matrix4().makeScale(t[2],t[2],t[2]))));
+  const card = new THREE.PlaneGeometry(1,1), per = low ? 110 : 240, lm = new THREE.MeshStandardMaterial({ map:T.leaves, alphaTest:.45, side:THREE.DoubleSide, roughness:.85 }); T.leaves.colorSpace = THREE.SRGBColorSpace;
+  lm.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(vec3(0.,0.,1.));').replace('#include <defaultnormal_vertex>','vec3 transformedNormal=normalize((viewMatrix*vec4(normalize(instanceColor*2.-1.),0.)).xyz);').replace('#include <color_vertex>',''); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=1.35;').replace('faceDirection = gl_FrontFacing ? 1.0 : - 1.0','faceDirection = 1.0').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;'); };
+  const im = new THREE.InstancedMesh(card, lm, per*tr.length), o = new THREE.Object3D(), c = new THREE.Color(); let k = 0; const blobs = [];
+  for (const [x,z,s] of tr) { const lobes = []; for (let i=0;i<9;i++) { const a=r()*6.28, q=.35+r()*.65; lobes.push([Math.cos(a)*q*4.2,8.5+(r()-.35)*6.5,Math.sin(a)*q*4.2,2.0+r()*1.5]); } lobes.push([0,12,0,3]);
+    for (let i=0;i<per;i++) { const l=lobes[i%lobes.length], u=r()*2-1, a=r()*6.283, q=Math.sqrt(1-u*u), n=new THREE.Vector3(q*Math.cos(a),u,q*Math.sin(a)), R=l[3]*(.72+.38*r()); o.position.set(x+(l[0]+n.x*R)*s, gy(z)+(l[1]+n.y*R*.8)*s, z+(l[2]+n.z*R)*s); o.rotation.set(r()*3,r()*6.28,r()*6.28); o.scale.setScalar((low?3.1:2.3)*s*(.75+.5*r())); o.updateMatrix(); im.setMatrixAt(k,o.matrix); const w=new THREE.Vector3(l[0]+n.x*R,(l[1]+n.y*R-9.5)*.9+1.5,l[2]+n.z*R).normalize().lerp(n,.45).normalize(); c.setRGB(w.x*.5+.5,w.y*.5+.5,w.z*.5+.5); im.setColorAt(k++,c); } }
+  im.castShadow = true; im.receiveShadow = true; im.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking:THREE.RGBADepthPacking, map:T.leaves, alphaTest:.45, side:THREE.DoubleSide }); im.name='leaves'; g.add(im);
+  // grass blades near the ruin
+  if (!low) { const blade = new THREE.BufferGeometry(), v=[],n=[]; for (let i=0;i<5;i++){ const a=i*1.26,x=Math.cos(a),z=Math.sin(a),l=.05+.02*(i%3),h=.045+.03*(i%2); v.push(x*.03-z*.005,0,z*.03+x*.005, x*.03+z*.005,0,z*.03-x*.005, x*l,h,z*l); n.push(0,1,0,0,1,0,0,1,0);} blade.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); blade.setAttribute('normal',new THREE.Float32BufferAttribute(n,3)); blade.setAttribute('aP',new THREE.Float32BufferAttribute(new Float32Array(v.length/3).fill(3),1));
+    const mats = { ruin:[], static:[] }; const rr = rng(99); for (let i=0;i<70000;i++){ const x=-66+rr()*128, z=-26+rr()*56; const s=.7+rr()*1.1; const inn=inChurch(x,z,0)||inCloister(x,z); mats[inn?'ruin':'static'].push(new THREE.Matrix4().compose(new THREE.Vector3(x,-.03,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),rr()*6.28),new THREE.Vector3(s,s*(.8+rr()*.7),s))); }
+    for (const q of ['ruin','static']) addPart({ name:'blades', group:q, mat:'#86a046', geometry:blade, matrices:mats[q], noCast:true }); }
+  return g;
+}

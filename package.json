@@ -1,0 +1,8 @@
+{
+  "name": "st-marys-abbey-york",
+  "private": true,
+  "type": "module",
+  "description": "Walk-through 3D scene of St Mary's Abbey, York: the ruin today and the church rebuilt.",
+  "scripts": { "start": "python3 -m http.server 8080", "bake": "node tools/bake.mjs", "video": "node tools/film.mjs" },
+  "devDependencies": { "three": "0.170.0", "three-mesh-bvh": "0.8.3" }
+}
