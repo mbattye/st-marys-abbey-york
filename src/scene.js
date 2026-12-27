@@ -76,7 +76,8 @@ export async function createScene(canvas, { quality = 'high', onProgress = () =>
   api.lumAt = p => { const V = scene.userData.vol; if (!V) return null; const { meta } = V, [nx,ny,nz] = meta.size, q = [0,1,2].map(i => (p.getComponent(i)-meta.min[i])/meta.extent[i]); if (q.some(v => v < 0 || v > 1)) return null; const i = Math.min(nx-1,q[0]*nx|0), j = Math.min(ny-1,q[1]*ny|0), k = Math.min(nz-1,q[2]*nz|0), o = (k*ny*nx+j*nx+i)*4, l = a => { let s = 0; for (let c = 0; c < 3; c++) s += (a[o+c]/255)**2; return 8*s/3; }; const t = U.uT.value, w = t <= 0 ? 0 : t >= 1 ? 1 : Math.max(0, Math.min(1, (t-phase(p.x,p.y,p.z)-.1)/.25)); return l(V.ru)*(1-w)+l(V.re)*w; };
   const fwd = new THREE.Vector3(), pt = new THREE.Vector3();
   api.targetExposure = () => { if (api.plan > .5) return .52; camera.getWorldDirection(fwd); let s = 0, n = 0; for (const [d,w] of [[0,1],[5,1],[11,1]]) { const l = api.lumAt(pt.copy(camera.position).addScaledVector(fwd, d)); s += w*(l === null ? 3 : l); n += w; } const L = s/n; return Math.max(.40, Math.min(4.8, .74/Math.pow(Math.max(.05, L/2.2), .62))); };
-  api.render = dt => {
+  const nearBase = camera.near; api.render = dt => {
+    { const near = camera.position.y > 25 ? 3 : nearBase; if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); } }   // from high up, a far near-plane keeps thin gaps (floor over grass) from flickering
     U.uTime.value += dt; const te = api.targetExposure(); api.exposure += (te-api.exposure)*Math.min(1, dt*2.2); renderer.toneMappingExposure = api.exposure*api.exposureBias;
     beams.material.uniforms.uA.value = .055*Math.max(0, Math.min(1, (U.uT.value-.8)*5))*(1-api.plan)/Math.max(.5,api.exposure); beams.visible = beams.material.uniforms.uA.value > .001;
     if (api.dirtyShadow > 0) { renderer.shadowMap.needsUpdate = true; api.dirtyShadow--; }
